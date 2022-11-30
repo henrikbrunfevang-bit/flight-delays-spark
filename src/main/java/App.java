@@ -1,5 +1,8 @@
 /* SimpleApp.java */
 import org.apache.spark.sql.SparkSession;
+
+import preprocessing.CleanData;
+
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
 
@@ -11,14 +14,16 @@ public class App {
     SparkSession spark = SparkSession.builder().appName("Flight delay application").config("spark.master", "local").getOrCreate();
     spark.sparkContext().setLogLevel("ERROR");
 
+    Dataset<Row> flights = spark.read().option("header", true).csv(csvFileLocation + "2008.csv").cache();
     Dataset<Row> airports = spark.read().csv(csvFileLocation + "airports.csv").cache();
     Dataset<Row> carriers = spark.read().csv(csvFileLocation + "carriers.csv").cache();
     Dataset<Row> planeData = spark.read().csv(csvFileLocation + "plane-data.csv").cache();
 
-    System.out.println("Number of rows in airports: " + airports.count());
-    System.out.println("Number of rows in carriers: " + carriers.count());
-    System.out.println("Number of rows in planeData: " + planeData.count());
+    CleanData cleaner = new CleanData();
 
+    Dataset<Row> cleanedData = cleaner.removeIllegalColumns(flights);
+
+    cleanedData.printSchema();
     spark.stop();
   }
 }
