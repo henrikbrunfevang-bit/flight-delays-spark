@@ -15,16 +15,20 @@ public class App {
     spark.sparkContext().setLogLevel("ERROR");
 
     Dataset<Row> flights = spark.read().option("header", true).csv(csvFileLocation + "2008.csv").cache();
-    // Dataset<Row> airports = spark.read().csv(csvFileLocation + "airports.csv").cache();
+    // Dataset<Row> airports = spark.read().option("header", true).csv(csvFileLocation + "airports.csv").cache();
     // Dataset<Row> carriers = spark.read().csv(csvFileLocation + "carriers.csv").cache();
     // Dataset<Row> planeData = spark.read().csv(csvFileLocation + "plane-data.csv").cache();
 
     CleanData cleaner = new CleanData();
 
     Dataset<Row> cleanedData = cleaner.removeIllegalColumns(flights);
-    cleanedData.select("DepTime").show(10);
     Dataset<Row> changeDepTime = cleaner.convertToHours(cleanedData);
-    changeDepTime.select("DepTime").show(10);
+    cleanedData = cleaner.convertColumnToInteger(cleanedData, "CRSElapsedTime");
+    cleanedData = cleaner.convertColumnToInteger(cleanedData, "TaxiOut");
+    cleanedData = cleaner.convertColumnToInteger(cleanedData, "DepDelay");
+    cleanedData = cleaner.convertColumnToInteger(cleanedData, "Distance");
+
+    cleanedData.select("Origin").show(10);
     cleanedData.printSchema();
     changeDepTime.printSchema();
     spark.stop();
