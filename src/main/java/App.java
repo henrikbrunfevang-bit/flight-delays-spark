@@ -20,13 +20,6 @@ public class App {
     Dataset<Row> mergeDataset = cleaner.cleanDataset(flights, planeData);
     mergeDataset.show(10);
     mergeDataset.printSchema();
-    //cleanedData = cleaner.convertColumnToInteger(cleanedData, "CRSElapsedTime");
-    //cleanedData = cleaner.convertColumnToInteger(cleanedData, "TaxiOut");
-    //cleanedData = cleaner.convertColumnToInteger(cleanedData, "DepDelay");
-    //cleanedData = cleaner.convertColumnToInteger(cleanedData, "Distance");
-    //cleanedData.select("Origin").show(10);
-    //cleanedData.printSchema();
-    //changeDepTime.printSchema();
     spark.stop();
 
   }
