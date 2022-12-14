@@ -11,8 +11,8 @@ public class App {
     SparkSession spark = SparkSession.builder().appName("Flight delay application").config("spark.master", "local").getOrCreate();
     spark.sparkContext().setLogLevel("ERROR");
     Dataset<Row> flights = spark.read().option("header", true).csv(csvFileLocation + "2008.csv").cache();
-    Dataset<Row> airports = spark.read().csv(csvFileLocation + "airports.csv").cache();
-    Dataset<Row> carriers = spark.read().csv(csvFileLocation + "carriers.csv").cache();
+    Dataset<Row> airports = spark.read().option("header", true).csv(csvFileLocation + "airports.csv").cache();
+    Dataset<Row> carriers = spark.read().option("header", true).csv(csvFileLocation + "carriers.csv").cache();
     Dataset<Row> planeData = spark.read().option("header", true).csv(csvFileLocation + "plane-data.csv").cache();
 
 
@@ -20,6 +20,13 @@ public class App {
     Dataset<Row> mergeDataset = cleaner.cleanDataset(flights, planeData);
     mergeDataset.show(10);
     mergeDataset.printSchema();
+    //cleanedData = cleaner.convertColumnToInteger(cleanedData, "CRSElapsedTime");
+    //cleanedData = cleaner.convertColumnToInteger(cleanedData, "TaxiOut");
+    //cleanedData = cleaner.convertColumnToInteger(cleanedData, "DepDelay");
+    //cleanedData = cleaner.convertColumnToInteger(cleanedData, "Distance");
+    //cleanedData.select("Origin").show(10);
+    //cleanedData.printSchema();
+    //changeDepTime.printSchema();
     spark.stop();
 
   }

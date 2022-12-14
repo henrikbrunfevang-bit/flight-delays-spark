@@ -160,5 +160,8 @@ public class CleanData {
         return mergedDataset;
     }
 
+    public Dataset<Row> convertColumnToInteger(Dataset<Row> data, String col) {
+        return data.withColumn(col, col(col).cast("integer"));
+    }
 
 }
