@@ -126,7 +126,9 @@ public class CleanData {
     public Dataset<Row> cleanDataset(Dataset<Row> flights, Dataset<Row> planeData){
         flights = removeColumns(flights, illegalColumns);
         flights = removeColumns(flights, filterFlightsColumns);
-        flights = convertColumnToInteger(flights, "Year");;
+        flights = convertColumnToInteger(flights, "Year");
+        flights = flights.filter(col("Cancelled").equalTo("0"));
+        flights = flights.drop("Cancelled");
 
         planeData = removeColumns(planeData, filterPlaneColumns);
         planeData = planeData.withColumnRenamed("tailnum", "TailNum");
@@ -142,4 +144,5 @@ public class CleanData {
         mergedDataset = createAircraftAge(mergedDataset);
         return mergedDataset;
     }
+
 }

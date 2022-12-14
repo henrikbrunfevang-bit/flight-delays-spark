@@ -3,6 +3,7 @@ import org.apache.spark.sql.SparkSession;
 import preprocessing.CleanData;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
+import static org.apache.spark.sql.functions.*;
 
 public class App {
   public static void main(String[] args) {
@@ -20,6 +21,8 @@ public class App {
     Dataset<Row> mergeDataset = cleaner.cleanDataset(flights, planeData);
     mergeDataset.show(10);
     mergeDataset.printSchema();
+    Dataset<Row> filteredDf = mergeDataset.filter(col("Cancelled").equalTo("1"));
+    filteredDf.show(10);
     spark.stop();
 
   }
