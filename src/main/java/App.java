@@ -1,11 +1,8 @@
 /* SimpleApp.java */
 import org.apache.spark.sql.SparkSession;
-import org.apache.spark.sql.functions;
-
 import preprocessing.CleanData;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
-import static org.apache.spark.sql.functions.*;
 
 public class App {
   public static void main(String[] args) {
