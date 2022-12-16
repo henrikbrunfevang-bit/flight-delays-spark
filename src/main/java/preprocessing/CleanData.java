@@ -122,6 +122,30 @@ public class CleanData {
         return data.withColumn("HourOfDay",col("HourOfDay").cast("string"));
     }
 
+    public Dataset<Row> removeNullValues(Dataset<Row> data){
+        /* 
+        for (String column: data.columns()){
+            data
+            .select(count(when(col(column).isNull(), column)))
+            .show();
+          }
+          System.out.println(data.count());
+          */
+
+          data = data.na().drop();
+
+          /* 
+          for (String column: data.columns()){
+            data
+            .select(count(when(col(column).isNull(), column)))
+            .show();
+          }
+           //System.out.println(data.count());
+          */
+          return data;
+    
+    }
+
 
     public Dataset<Row> cleanDataset(Dataset<Row> flights, Dataset<Row> planeData){
         flights = removeColumns(flights, illegalColumns);
@@ -142,6 +166,8 @@ public class CleanData {
         mergedDataset = convertToWeeks(mergedDataset);
         mergedDataset = convertToHours(mergedDataset);
         mergedDataset = createAircraftAge(mergedDataset);
+
+        mergedDataset = removeNullValues(mergedDataset);
         return mergedDataset;
     }
 
