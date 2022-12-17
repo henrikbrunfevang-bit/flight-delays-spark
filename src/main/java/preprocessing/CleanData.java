@@ -35,31 +35,31 @@ public class CleanData {
     };
 
     
-    public Dataset<Row> removeColumns(Dataset<Row> data, String [] columns) {
+    private Dataset<Row> removeColumns(Dataset<Row> data, String [] columns) {
         return data.drop(columns);
 
     }
 
-    public Dataset<Row> convertColumnToInteger(Dataset<Row> data, String col) {
+    private Dataset<Row> convertColumnToInteger(Dataset<Row> data, String col) {
         return data.withColumn(col, col(col).cast("integer"));
     }
 
-    public Dataset<Row> renameColumn (Dataset<Row> data, String oldName, String newName) {
+    private Dataset<Row> renameColumn (Dataset<Row> data, String oldName, String newName) {
         return data.withColumnRenamed(oldName, newName);
     }
 
-    public Dataset<Row> mergeDataset(Dataset<Row> flights, Dataset<Row> planeData, String column){
+    private Dataset<Row> mergeDataset(Dataset<Row> flights, Dataset<Row> planeData, String column){
         return flights.join(planeData, column);
     }
 
-    public Dataset<Row> createAircraftAge (Dataset<Row> data){
+    private Dataset<Row> createAircraftAge (Dataset<Row> data){
         data = data.withColumn("Aircraft_age", expr("year - plane_age"));
         return data.drop("year").drop("plane_age");
         
     }
 
 
-    public Dataset<Row> convertToMonths(Dataset<Row> data){
+    private Dataset<Row> convertToMonths(Dataset<Row> data){
         return data.withColumn("Month", 
          when(data.col("Month").equalTo(1), "January")
         .when(data.col("Month").equalTo(2), "February")
@@ -76,7 +76,7 @@ public class CleanData {
         .otherwise(null));
     }
 
-    public Dataset<Row> convertToWeeks(Dataset<Row> data){
+    private Dataset<Row> convertToWeeks(Dataset<Row> data){
         return data.withColumn("DayOfWeek", 
          when(data.col("DayOfWeek").equalTo(1), "Monday")
         .when(data.col("DayOfWeek").equalTo(2), "Tuesday")
@@ -88,7 +88,7 @@ public class CleanData {
         .otherwise(null));
     }
 
-    public Dataset<Row> convertToHours(Dataset<Row> data){
+    private Dataset<Row> convertToHours(Dataset<Row> data){
         data = renameColumn(data, "DepTime", "HourOfDay");
         data = convertColumnToInteger(data, "HourOfDay");
         data = data.withColumn("HourOfDay", 
@@ -121,7 +121,7 @@ public class CleanData {
         return data.withColumn("HourOfDay",col("HourOfDay").cast("string"));
     }
 
-    public Dataset<Row> removeNullValues(Dataset<Row> data){
+    private Dataset<Row> removeNullValues(Dataset<Row> data){
         /* 
         for (String column: data.columns()){
             data
@@ -145,28 +145,47 @@ public class CleanData {
     
     }
 
+    private Dataset<Row> cleanPlaneData(Dataset<Row> planeData) {
+        return convertColumnToInteger(
+                removeColumns(
+                    planeData
+                        .withColumnRenamed("tailnum", "TailNum")
+                        .withColumnRenamed("year", "plane_age")
+                        .withColumnRenamed("model", "Aircraft_model")
+                    , filterPlaneColumns)
+                , "plane_age");
+    }
 
-    public Dataset<Row> cleanDataset(Dataset<Row> flights, Dataset<Row> planeData){
+    private Dataset<Row> addStateOriginAndDest(Dataset<Row> data, Dataset<Row> airports) {
+        Dataset<Row> relevantAirportData = airports.select("iata", "state");
+        return data.join(relevantAirportData)
+            .where(col("Origin").equalTo(col("iata")))
+            .withColumnRenamed("state", "OState")
+            .drop("iata")
+            .join(relevantAirportData)
+            .where(col("Dest").equalTo(col("iata")))
+            .withColumnRenamed("state", "DState")
+            .drop("iata");
+    }
+
+    public Dataset<Row> cleanDataset(Dataset<Row> flights, Dataset<Row> airports, Dataset<Row> carriers, Dataset<Row> planeData){
         flights = removeColumns(flights, illegalColumns);
         flights = removeColumns(flights, filterFlightsColumns);
         flights = convertColumnToInteger(flights, "Year");
-        flights = flights.filter(col("Cancelled").equalTo("0"));
-        flights = flights.drop("Cancelled");
+        flights = flights
+            .filter(col("Cancelled").equalTo("0"))
+            .drop("Cancelled");
 
-        planeData = removeColumns(planeData, filterPlaneColumns);
-        planeData = planeData.withColumnRenamed("tailnum", "TailNum");
-        planeData = planeData.withColumnRenamed("year", "plane_age");
-        planeData = planeData.withColumnRenamed("model", "Aircraft_model");
-        planeData = convertColumnToInteger(planeData, "plane_age");
-
+        planeData = cleanPlaneData(planeData);
         Dataset<Row> mergedDataset = mergeDataset(flights, planeData, "TailNum");
 
         mergedDataset = convertToMonths(mergedDataset);
         mergedDataset = convertToWeeks(mergedDataset);
         mergedDataset = convertToHours(mergedDataset);
         mergedDataset = createAircraftAge(mergedDataset);
-
+        mergedDataset = addStateOriginAndDest(mergedDataset, airports);
         mergedDataset = removeNullValues(mergedDataset);
+
         return mergedDataset;
     }
 

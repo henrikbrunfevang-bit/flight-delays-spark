@@ -16,10 +16,8 @@ public class App {
     Dataset<Row> carriers = spark.read().option("header", true).csv(csvFileLocation + "carriers.csv").cache();
     Dataset<Row> planeData = spark.read().option("header", true).csv(csvFileLocation + "plane-data.csv").cache();
 
-
     CleanData cleaner = new CleanData();
-    Analysis analysis = new Analysis();
-    Dataset<Row> mergeDataset = cleaner.cleanDataset(flights, planeData);
+    Dataset<Row> mergeDataset = cleaner.cleanDataset(flights, airports, carriers, planeData);
     mergeDataset.show(10);
     mergeDataset.printSchema();
     //System.out.println(mergeDataset.describe());
