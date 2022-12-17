@@ -186,6 +186,13 @@ public class CleanData {
         mergedDataset = addStateOriginAndDest(mergedDataset, airports);
         mergedDataset = removeNullValues(mergedDataset);
 
+        mergedDataset = convertColumnToInteger(mergedDataset, "Distance");
+        mergedDataset = convertColumnToInteger(mergedDataset, "CRSElapsedTime");
+        mergedDataset = convertColumnToInteger(mergedDataset, "TaxiOut");
+        mergedDataset = convertColumnToInteger(mergedDataset, "ArrDelay");
+        mergedDataset = convertColumnToInteger(mergedDataset, "DepDelay");
+        mergedDataset = convertColumnToInteger(mergedDataset, "Aircraft_age");
+
         return mergedDataset;
     }
 
