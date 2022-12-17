@@ -1,10 +1,12 @@
 /* SimpleApp.java */
 import org.apache.spark.sql.SparkSession;
-
 import preprocessing.Analysis;
 import preprocessing.CleanData;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
+import org.apache.spark.mllib.*;
+
+
 public class App {
   public static void main(String[] args) {
 
@@ -20,8 +22,7 @@ public class App {
     Dataset<Row> mergeDataset = cleaner.cleanDataset(flights, airports, carriers, planeData);
     mergeDataset.show(10);
     mergeDataset.printSchema();
-    //System.out.println(mergeDataset.describe());
-
+    //analysis.StatisticalSummary(mergeDataset).show();
     spark.stop();
 
   }
