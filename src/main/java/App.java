@@ -1,9 +1,10 @@
 /* SimpleApp.java */
 import org.apache.spark.sql.SparkSession;
+
+import preprocessing.Analysis;
 import preprocessing.CleanData;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
-
 public class App {
   public static void main(String[] args) {
 
@@ -17,9 +18,12 @@ public class App {
 
 
     CleanData cleaner = new CleanData();
+    Analysis analysis = new Analysis();
     Dataset<Row> mergeDataset = cleaner.cleanDataset(flights, planeData);
     mergeDataset.show(10);
     mergeDataset.printSchema();
+    //System.out.println(mergeDataset.describe());
+
     spark.stop();
 
   }

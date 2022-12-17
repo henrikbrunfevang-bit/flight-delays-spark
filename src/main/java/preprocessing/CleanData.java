@@ -21,7 +21,6 @@ public class CleanData {
         "CRSDepTime",
         "CRSArrTime",
         "FlightNum",
-        "ArrDelay",
         "CancellationCode",
         "aircraft_type"
     };
